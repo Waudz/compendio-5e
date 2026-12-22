@@ -19,7 +19,9 @@ test('recipiente preparado abre o inventário compartilhado completo e grava no 
   await novo.getByLabel('Moedas do tesouro em PO').fill('32');
   await novo.getByRole('button', { name: 'Salvar', exact: true }).click();
   await encontro.getByRole('button', { name: 'Consultar Cadáver de Aventureiro', exact: true }).click();
-  const ficha = page.getByRole('complementary', { name: 'Painel de consulta' });
+  // no computador a consulta abre no painel lateral; no celular, como página inteira com o botão Voltar
+  const celular = (page.viewportSize()?.width ?? 1440) <= 700;
+  const ficha = celular ? page.locator('main, .content').first() : page.getByRole('complementary', { name: 'Painel de consulta' });
   // o inventário completo: moedas editáveis, busca, filtros, alternância lista/grade e menu por item
   await expect(ficha.getByRole('region', { name: 'Moedas de Cadáver de Aventureiro' })).toBeVisible();
   await expect(ficha.locator('input[data-moeda=gp]')).toHaveValue('32');
@@ -40,7 +42,7 @@ test('recipiente preparado abre o inventário compartilhado completo e grava no 
   const ouro = ficha.locator('input[data-moeda=gp]'); await ouro.fill('40'); await ouro.blur();
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('recipiente-preparado.png') });
-  await ficha.getByRole('button', { name: 'Fechar consulta', exact: true }).click();
+  if (celular) await page.locator('button[aria-label="Voltar"]').click(); else await ficha.getByRole('button', { name: 'Fechar consulta', exact: true }).click();
   await page.reload(); await navigate(page, 'Encontros');
   await page.getByRole('button', { name: 'Abrir encontro Saque da emboscada' }).click();
   await encontro.getByRole('button', { name: 'Consultar Cadáver de Aventureiro', exact: true }).click();

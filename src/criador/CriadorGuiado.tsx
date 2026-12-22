@@ -166,7 +166,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
         // criação interrompida de uma ficha já salva: volta ao criador, na etapa em que parou
         const parada = servidor && p ? lerEtapa(userId, campaignId, p.draft.id) : null;
         if (p) { aplicarCarregado(p); setVisualizando(!parada); if (parada) setEtapa(parada as Etapa); } else { const novo = { ...novoRascunho(id), ...(npcAlvo ? { name: npcAlvo.nome, ...(npcAlvo.alcunha ? { nickname: npcAlvo.alcunha } : {}) } : {}) }; setDraft(novo); registrarTitulo(id, npcAlvo ? `Ficha de ${npcAlvo.nome}` : "Novo personagem"); }
-        const guardado = servidor ? lerRecuperacao(userId, campaignId, id) : null;   // alterações não enviadas
+        const guardado = servidor ? (lerRecuperacao(userId, campaignId, p ? p.draft.id : id) ?? (p ? lerRecuperacao(userId, campaignId, id) : null)) : null;   // alterações não enviadas
         if (guardado && !p) {
           // personagem que nunca chegou ao banco: o rascunho volta como estava, sem perguntar
           if (modern2014(guardado.estado.draft) && !regras2014) await carregar2014();
@@ -316,7 +316,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
       // a requisição estava em andamento. Preservar o estado mais recente da UI.
       setDraft(atual => ({ ...atual, id: r.id })); setIdReal(r.id); setExiste(true); setRevisao(r.revision); setConflito(false); setRecuperacao(null);
       setSalvo(JSON.stringify({ draft: gravado, identity }));
-      limparRecuperacao(userId, campaignId, id);
+      limparRecuperacao(userId, campaignId, idReal); limparRecuperacao(userId, campaignId, id);
       falhou.current = null;
       if (servidor && ehPersonagemNovo(id)) { gravarMapaAba(userId, campaignId, id, r.id); registrarAliasPersonagem(r.id, id); }
       registrarTitulo(id, draft.name.trim()); registrarTitulo(r.id, draft.name.trim()); avisarRegistros();
@@ -347,11 +347,12 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   // versão recém-carregada do banco antes de o usuário decidir restaurá-la.
   useEffect(() => {
     if (!servidor || carga !== "pronto" || !(sujo || (!existe && retrato !== vazio)) || recuperacao || salvando) return;
-    gravarRecuperacao(userId, campaignId, id, {
+    gravarRecuperacao(userId, campaignId, existe ? idReal : id, {   // com a ficha já no banco, a cópia leva o id real: a aba pode reabrir por ele
       estado: { draft, identity }, baseRevisao: revisao,
       motivo: "Rascunho não salvo recuperado deste navegador", em: new Date().toISOString(),
     });
-  }, [servidor, carga, sujo, existe, recuperacao, salvando, userId, campaignId, id, draft, identity, revisao]);
+    if (existe && idReal !== id) limparRecuperacao(userId, campaignId, id);   // sobra da criação, antes de a ficha ter id real
+  }, [servidor, carga, sujo, existe, recuperacao, salvando, userId, campaignId, id, idReal, draft, identity, revisao]);
 
   useUnsavedGuard(`criador:${id}`, sujo, salvar);
   // Ficha de jogo: cada mudança é salva sozinha, com a mesma revisão controlada. Conflito ou cópia de recuperação pausam tudo até a pessoa decidir.
@@ -428,7 +429,7 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
   const alteradoNaEdicao = base ? retrato !== JSON.stringify(base) : sujo;
   /** Sai da edição sem guardar o que foi feito nela. */
   const descartarEdicao = () => {
-    setSaida(null); setMsg(null); setErroAtrib(""); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); largarTrilha(); setEtapa("identidade");
+    setSaida(null); setMsg(null); setErroAtrib(""); limparRecuperacao(userId, campaignId, idReal); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); largarTrilha(); setEtapa("identidade");
     if (!existe) {
       const novo = novoRascunho(id); setDraft(novo); setIdentity(defaultPublicIdentity());
       pedirFechamento(`criador:${id}`); return;
@@ -481,12 +482,12 @@ function Editor({ id, repo, store, userId, campaignId, campanha, onOpenContent, 
 
   /** Conflito de revisão: carrega a versão atual do servidor. As alterações não enviadas ficam na cópia de recuperação (restauráveis). */
   const recarregarServidor = async () => {
-    try { const p = await repo.carregar(idReal); if (!p) { setMsg({ ok: false, t: "Personagem não encontrado ou sem permissão." }); return; } aplicarCarregado(p); setConflito(false); setRecuperacao(lerRecuperacao(userId, campaignId, id)); setMsg({ ok: true, t: "Versão atual carregada do servidor. Suas alterações anteriores continuam guardadas para restaurar." }); }
+    try { const p = await repo.carregar(idReal); if (!p) { setMsg({ ok: false, t: "Personagem não encontrado ou sem permissão." }); return; } aplicarCarregado(p); setConflito(false); setRecuperacao(lerRecuperacao(userId, campaignId, idReal) ?? lerRecuperacao(userId, campaignId, id)); setMsg({ ok: true, t: "Versão atual carregada do servidor. Suas alterações anteriores continuam guardadas para restaurar." }); }
     catch (e) { setMsg({ ok: false, t: e instanceof Error ? e.message : "Não foi possível recarregar." }); }
   };
   const restaurar = async () => { if (!recuperacao) return; try { if (modern2014(recuperacao.estado.draft) && !regras2014) await carregar2014(); calcularFicha(recuperacao.estado.draft); } catch { setMsg({ ok: false, t: "A cópia guardada é inválida e não pôde ser restaurada." }); return; }
-    setDraft({ ...recuperacao.estado.draft, id: idReal }); setMetodo(metodoPreservado(recuperacao.estado.draft.baseAbilities, recuperacao.estado.draft.abilityMethod)); setIdentity(recuperacao.estado.identity); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); setMsg({ ok: true, t: "Alterações restauradas. Revise e clique em Salvar." }); };
-  const descartarRecuperacao = () => { limparRecuperacao(userId, campaignId, id); setRecuperacao(null); };
+    setDraft({ ...recuperacao.estado.draft, id: idReal }); setMetodo(metodoPreservado(recuperacao.estado.draft.baseAbilities, recuperacao.estado.draft.abilityMethod)); setIdentity(recuperacao.estado.identity); limparRecuperacao(userId, campaignId, idReal); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); setMsg({ ok: true, t: "Alterações restauradas. Revise e clique em Salvar." }); };
+  const descartarRecuperacao = () => { limparRecuperacao(userId, campaignId, idReal); limparRecuperacao(userId, campaignId, id); setRecuperacao(null); };
 
   if (carga === "carregando") return <Carregando texto="Carregando personagem…" forma="ficha"/>;
   if (typeof carga === "object") return <div className="content"><h1>Personagem</h1><Aviso erro t={`Não foi possível abrir este personagem: ${carga.erro}`} onRetry={() => setTentativa(n => n + 1)}/>

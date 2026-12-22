@@ -91,7 +91,8 @@ test('Criatura instanciada: controles de combate independentes e sincronizados',
   await expect(pv).toContainText('PV 14/26');
   // a outra instância no painel de consulta, ao lado do combate
   await page.getByRole('button', { name: 'Consultar Aranha Gigante 2' }).click();
-  await page.getByRole('dialog', { name: 'Consulta rápida de Aranha Gigante 2' }).getByRole('button', { name: 'Abrir ficha completa' }).click();
+  // no computador o painel abre direto na ficha da instância; o pop-up de consulta rápida é do celular
+  if (mobile) await page.getByRole('dialog', { name: 'Consulta rápida de Aranha Gigante 2' }).getByRole('button', { name: 'Abrir ficha completa' }).click();
   await expect(painel.getByTestId('ficha-pv')).toHaveText('26 / 26');
   await painel.getByRole('button', { name: 'Aplicar dano' }).click();
   await expect(painel.getByTestId('ficha-pv')).toHaveText('25 / 26');

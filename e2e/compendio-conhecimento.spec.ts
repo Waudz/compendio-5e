@@ -15,13 +15,17 @@ async function area(page: Page, nome: "Campanha" | "Regras") {
   if (await aba.count()) await aba.click();
   await expect(page.getByRole("region", { name: nome, exact: true })).toBeVisible();
 }
+/** Voltar: no celular é o botão da barra; no computador o controle "Voltar na aba" fica só para leitores de tela (o clique visual é Alt+Seta), então aciona-se direto. */
+async function voltar(page: Page) {
+  if (celular(page)) await page.getByRole("button", { name: "Voltar", exact: true }).click();
+  else await page.getByRole("button", { name: "Voltar na aba", exact: true }).dispatchEvent("click");
+}
 /** Do catálogo (ou de uma página aberta por ele) de volta à página inicial do Compêndio. */
 async function inicio(page: Page) {
   // no celular a página aberta ocupa a tela; no computador a carta fecha sobre a lista
-  if (celular(page)) await page.getByRole("button", { name: "Voltar", exact: true }).click();
-  else if (await page.getByRole("button", { name: "Fechar consulta", exact: true }).count()) await page.getByRole("button", { name: "Fechar consulta", exact: true }).click();
-  else await page.getByRole("button", { name: "Voltar na aba", exact: true }).click();
-  await page.getByRole("button",{name:celular(page)?"Voltar":"Voltar na aba",exact:true}).click();
+  if (!celular(page) && await page.getByRole("button", { name: "Fechar consulta", exact: true }).count()) await page.getByRole("button", { name: "Fechar consulta", exact: true }).click();
+  else await voltar(page);
+  await voltar(page);
 }
 
 test("Compêndio: cartões panorâmicos, regras compartilhadas, filtros persistentes e imagens quadradas", async ({
@@ -57,7 +61,7 @@ test("Compêndio: cartões panorâmicos, regras compartilhadas, filtros persiste
   const box = await portrait.boundingBox();
   expect(box).not.toBeNull();
   expect(Math.abs(box!.width - box!.height * 4 / 3)).toBeLessThan(2);
-  await page.getByRole("button",{name:celular(page)?"Voltar":"Voltar na aba",exact:true}).click();
+  await voltar(page);
   await area(page, "Regras");
   await page.getByRole("button", { name: /^Itens / }).click();
   await expect(search).toHaveValue("adaga");
@@ -65,6 +69,8 @@ test("Compêndio: cartões panorâmicos, regras compartilhadas, filtros persiste
     page.getByRole("button", { name: "Visualizar em lista", exact: true }),
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  // espera as transições de entrada terminarem: o contraste medido no meio de um fade engana o axe
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
@@ -98,29 +104,30 @@ test("Compêndio: mestre cria local e revela somente a descrição autorizada ao
   await editor
     .getByRole("group", { name: "Notas do mestre", exact: true }).getByRole("textbox")
     .fill("SEGREDO NÃO PUBLICÁVEL");
-  await editor.getByRole("button", { name: "Salvar", exact: true }).click();
-  await expect(editor).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Porto E2E", exact: true })).toBeVisible();
-  // consulta limpa; o registro nasce desconhecido; o nível "Visitado" publica sem as notas privadas
-  await expect(page.locator(".cd-record-page .cd-eye")).toHaveCount(0);
-  await page.getByRole("button", { name: "Gerenciar conhecimento", exact: true }).click();
-  const janela = page.getByRole("dialog", { name: "Gerenciar conhecimento", exact: true });
-  await expect(janela.getByRole("radio", { name: "Desconhecido", exact: true })).toBeChecked();
-  await janela.getByRole("radio", { name: "Visitado", exact: true }).check();
-  await expect(janela.getByRole("region", { name: "O que o jogador vê" })).not.toContainText("SEGREDO NÃO PUBLICÁVEL");
+  // o registro nasce oculto; o mestre o torna visível e libera só a descrição (as notas não têm interruptor)
+  const aparece = editor.getByRole("switch", { name: /Aparece para os jogadores/ });
+  await expect(aparece).toHaveAttribute("aria-checked", "false");
+  await aparece.click();
+  const verDescricao = editor.getByRole("switch", { name: "Jogadores veem Descrição", exact: true });
+  await expect(verDescricao).toHaveAttribute("aria-checked", "false");
+  await verDescricao.click();
+  await expect(editor.getByRole("switch", { name: /Jogadores veem .*Notas/ })).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
   const manageAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(manageAxe.violations).toEqual([]);
-  await info.attach("gerenciar-conhecimento", { body: await page.screenshot({ path: info.outputPath("gerenciar.png") }), contentType: "image/png" });
-  await janela.getByRole("button", { name: "Salvar conhecimento", exact: true }).click();
-  await expect(janela).toBeHidden();
+  await info.attach("editor-conhecimento", { body: await page.screenshot({ path: info.outputPath("editor.png") }), contentType: "image/png" });
+  await editor.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Porto E2E", exact: true })).toBeVisible();
   await alternarPrevia(page);
   await navigate(page,'Compêndio');await area(page,'Campanha');await page.getByRole('button',{name:/^Locais /}).click();
   if(await page.getByRole('button',{name:'Todos os locais',exact:true}).isVisible())await page.getByRole('button',{name:'Todos os locais',exact:true}).click();
   await page.locator('.cd-card-main').filter({hasText:'Porto E2E',visible:true}).click();
   const preview=page.getByRole('article',{name:'Detalhes de Porto E2E'});
   await expect(preview).toContainText('Um porto autorizado.');await expect(preview).not.toContainText('SEGREDO NÃO PUBLICÁVEL');
-  await alternarPrevia(page);
+  // no celular, com a página do registro aberta, a barra de cima some: a saída da visão de jogador é o aviso da própria página
+  if (celular(page)) await page.getByRole("button", { name: "Voltar ao modo mestre", exact: true }).click();
+  else await alternarPrevia(page);
   await expectNoHorizontalOverflow(page);
   const masterAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(masterAxe.violations).toEqual([]);

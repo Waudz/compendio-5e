@@ -18,7 +18,10 @@ for (const role of ['mestre', 'jogador'] as const) {
       await expectNoHorizontalOverflow(page);
       await nav.getByRole('button', { name: 'Início', exact: true }).click();
     } else {
-      await expect(page.getByRole('navigation', { name: 'Menu principal' })).toBeInViewport({ ratio: 1 });
+      // o <nav> do PC usa display:contents (três colunas da barra): confere os itens extremos, 100% na janela
+      const menu = page.getByRole('navigation', { name: 'Menu principal' });
+      await expect(menu.getByRole('button', { name: 'Início', exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(menu.getByRole('button', { name: 'Módulos', exact: true })).toBeInViewport({ ratio: 1 });
     }
     await testInfo.attach('inicio', { body: await page.screenshot(), contentType: 'image/png' });
     await navigate(page, 'Diário');

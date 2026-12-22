@@ -2,7 +2,7 @@
 // PV, temporários e condições, em tempo real e depois de recarregar. As políticas reais do banco são testadas em `supabase/` e no CI com
 // Supabase isolado; aqui se prova a interface de ponta a ponta.
 import { test, expect, navigate, abaDaFicha, acaoDoItem, expectNoHorizontalOverflow, evidence, isMobile, gerenciarPersonagens } from './helpers';
-import { abrirBusca, campaignName } from '../fixtures';
+import { abrirBusca, comecarCombate, campaignName } from '../fixtures';
 import type { Page } from '@playwright/test';
 
 const CAMPANHA = '11111111-1111-4111-8111-111111111111';
@@ -77,6 +77,8 @@ test('ficha e iniciativa são o mesmo estado: dano, cura, temporários e condiç
   await busca.focus();
   await mestre.getByRole('checkbox', { name: 'Selecionar Lydia Sync (personagem)' }).check();
   await mestre.getByRole('button', { name: 'Adicionar 1 ao combate' }).click();
+  await expect(mestre.getByLabel(/^(d20|Iniciativa) de Lydia Sync/)).toBeVisible();   // a linha aparece depois da leitura da ficha
+  await comecarCombate(mestre);
   const pvMestre = mestre.getByLabel('PV de Lydia Sync', { exact: true });
   await expect(pvMestre).toHaveText('PV 12/12');
   await expect(mestre.getByRole('button', { name: 'Definir PV temporários de Lydia Sync' })).toBeVisible();
@@ -167,6 +169,8 @@ test('exaustão na Iniciativa é a da ficha: grava nos dois lados, reduz o PV m�
   await mestre.getByLabel('Buscar combatentes').focus();
   await mestre.getByRole('checkbox', { name: 'Selecionar Lydia Sync (personagem)' }).check();
   await mestre.getByRole('button', { name: 'Adicionar 1 ao combate' }).click();
+  await expect(mestre.getByLabel(/^(d20|Iniciativa) de Lydia Sync/)).toBeVisible();   // a linha aparece depois da leitura da ficha
+  await comecarCombate(mestre);
   await expect(mestre.getByLabel('PV de Lydia Sync', { exact: true })).toHaveText('PV 12/12');
   await mestre.getByRole('button', { name: 'Exaustão de Lydia Sync: nível 0' }).click();
   for (let nivel = 1; nivel <= 4; nivel++) {

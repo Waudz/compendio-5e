@@ -5,7 +5,7 @@ const portal=(page:Page,name:string)=>page.locator('.compendio-portal').and(page
 const movel=(page:Page)=>(page.viewportSize()?.width??1440)<=700;
 async function irParaPersonagens(page:Page){
  await navigate(page,'Compêndio');
- if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).click();
+ if(await page.locator('.cd-page:not(.cd-home)').filter({visible:true}).count())await page.getByRole('button',{name:movel(page)?'Voltar':'Voltar na aba',exact:true}).dispatchEvent('click');   // no computador o "Voltar na aba" fica só para leitores de tela
  const aba=page.getByRole('group',{name:'Áreas do Compêndio'});if(await aba.isVisible())await aba.getByRole('button',{name:/Campanha/}).click();
  await portal(page,'Personagens').click();
 }
@@ -25,7 +25,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  await page.getByRole('button',{name:'Criar',exact:true}).click();await page.getByRole('menuitem',{name:'Criar NPC',exact:true}).click();
  const form=page.getByRole('dialog',{name:'Novo NPC',exact:true});
  await form.getByRole('textbox',{name:'Nome',exact:true}).fill('Aldric');
- await form.getByRole('button',{name:'Mais campos'}).click();await form.getByRole('textbox',{name:'Nome público',exact:true}).fill('O Guardião');
+ await form.getByRole('button',{name:'Mais campos'}).click();await form.getByText('Nome de exibição',{exact:true}).click();await form.getByRole('textbox',{name:'Nome público',exact:true}).fill('O Guardião');
  await form.getByRole('textbox',{name:'Função',exact:true}).fill('Vigia');
  await form.getByRole('button',{name:'Salvar',exact:true}).click();await expect(form).toBeHidden();
  // sem ficha: mesma casca, sem aba mecânica
@@ -59,7 +59,7 @@ test('NPC sem ficha e com ficha: cabeçalho idêntico em todas as abas; a ficha 
  await trocar(page,comFicha,'Ficha');
  await page.locator('.ficha-identidade').getByRole('button',{name:/Editar/}).click();
  const editor=page.getByRole('dialog',{name:'Editar Aldric',exact:true});
- await expect(editor.getByRole('tab')).toHaveText(['Identidade','Estatísticas','Habilidades']);
+ await expect(editor.getByRole('tab')).toHaveText(['Sobre','Estatísticas','Habilidades']);
  await editor.getByRole('tab',{name:'Estatísticas',exact:true}).click();
  const ca=editor.getByRole('spinbutton',{name:'Classe de Armadura',exact:true});await ca.fill('19');
  await editor.getByRole('button',{name:/^Salvar/}).filter({visible:true}).click();

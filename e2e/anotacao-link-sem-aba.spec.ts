@@ -13,7 +13,8 @@ test('clicar num nome citado na anotação não abre aba do navegador', async ({
   await page.keyboard.press('Enter');
   const abas = context.pages().length;
   await page.locator('.bn-editor a').first().click();
-  await expect(page.getByText('Lydia Valenmoor').first()).toBeVisible();
+  // o painel lateral (ou a página) mostra o registro; a gaveta de anotações fecha, então só vale o que está visível
+  await expect(page.getByText('Lydia Valenmoor').filter({ visible: true }).first()).toBeVisible();
   expect(context.pages().length).toBe(abas);   // nenhuma aba nova
   expect(page.url()).not.toContain('citacao.compendio.local');
 });

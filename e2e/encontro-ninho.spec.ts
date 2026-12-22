@@ -146,10 +146,10 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await expect(matriarca.getByText('Obtenção: aguardando teste')).toBeVisible();
   // obtenção individual por teste (CD 15, 18 e 20): resultado 19 libera presas e seda, mas não a glândula
   await matriarca.getByRole('button', { name: 'Tesouro de Aranha Matriarca', exact: true }).click();
-  const tesouro = ficha;   // a ficha abre direto na aba Tesouro
+  const tesouro = page.getByRole('dialog', { name: 'Tesouro de Aranha Matriarca', exact: true });   // o tesouro da criatura abre numa janela
   await tesouro.getByLabel('Resultado total do teste').fill('19');
   await tesouro.getByRole('button', { name: 'Registrar resultado', exact: true }).click();
-  await expect(tesouro.getByText(/CD 20 · Não obtido/)).toBeVisible();
+  await expect(tesouro.getByText('Não obtido', { exact: true })).toHaveCount(1);   // só a glândula (CD 20)
   await page.screenshot({ path: info.outputPath('08-obtencao-materiais.png') });
   // distribuição individual da criatura: só o obtido
   await tesouro.getByRole('button', { name: 'Distribuir tesouro de Aranha Matriarca' }).click();
@@ -160,7 +160,9 @@ test('Ninho das Aranhas: preparar, distribuir antes do combate, combater, obter 
   await dMat.getByLabel('Destinatário geral').selectOption({ index: 1 });
   await dMat.getByRole('button', { name: 'Confirmar distribuição' }).click();
   await expect(page.getByText('Tesouro distribuído.')).toBeVisible();
-  await fecharFicha();
+  if (await tesouro.isVisible()) await tesouro.getByRole('button', { name: 'Fechar', exact: true }).click();
+  // abrir o tesouro numa janela já fecha a ficha do painel (computador) ou volta ao encontro (celular)
+  await expect(encontro).toBeVisible();
   // (a distribuição coletiva pela janela do encontro tem teste próprio na frente de distribuição)
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: info.outputPath('11-encontro-final.png') });

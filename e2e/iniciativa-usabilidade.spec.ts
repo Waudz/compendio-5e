@@ -68,7 +68,7 @@ test('faixa fixa cobre as bordas e usa controles compactos em meia tela', async 
  }
  await comecarCombate(page);
  await expect(page.getByRole('group', { name: 'Combatentes' }).locator('.ini-item')).toHaveCount(8);
- await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Diário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
+ await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Bestiário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
   await expect(page.getByRole('complementary', { name: 'Painel de consulta' })).toBeVisible();
  await expectFaixaGeometry(page); await expectTurnControls(page);
  const conteudo = page.locator('.content.iniciativa'); await conteudo.hover(); await page.mouse.wheel(0, 950);

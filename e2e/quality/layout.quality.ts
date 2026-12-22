@@ -1,4 +1,4 @@
-import { test, expect, openDemo, navigate, mobile, evidence, expectNoHorizontalOverflow, splitWorkspace } from './helpers';
+import { test, expect, openDemo, navigate, mobile, evidence, expectNoHorizontalOverflow, splitWorkspace, abrirPainelLateral } from './helpers';
 
 test('largura da janela preserva início, Anotações e controles de navegação', async ({ page }, info) => {
   await openDemo(page); await expectNoHorizontalOverflow(page);
@@ -30,7 +30,8 @@ for (const ratio of [0.5, 0.3]) {
     await expect.poll(async () => Math.abs((await measure()).ratio-ratio)).toBeLessThan(0.04);
     expect((await measure()).overlap).toBeLessThanOrEqual(1); await expectNoHorizontalOverflow(page);
     await evidence(page, info, `colunas-${ratio}`);
-    await page.reload(); await expect(notes).toBeVisible(); await expect(diary).toBeVisible();
+    // o painel fecha ao recarregar; a largura escolhida é a preferência que volta ao reabri-lo
+    await page.reload(); await navigate(page, 'Iniciativa'); await expect(notes).toBeVisible(); await abrirPainelLateral(page); await expect(diary).toBeVisible();
     await expect.poll(async () => Math.abs((await measure()).ratio-ratio)).toBeLessThan(0.04);
     await expectNoHorizontalOverflow(page);
   });

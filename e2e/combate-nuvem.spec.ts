@@ -137,15 +137,16 @@ test('materiais por CD: edição compacta, derrota, teste cumulativo e persistê
   await expect(encontro.getByText('Obtenção: aguardando teste')).toBeVisible();
   await page.screenshot({ path: info.outputPath('encontro-em-combate.png') });
   await encontro.getByRole('button', { name: 'Tesouro de Aranha Gigante', exact: true }).click();
-  const tesouro = consultaAberta(page);
+  const tesouro = page.getByRole('dialog', { name: 'Tesouro de Aranha Gigante', exact: true });   // o tesouro da criatura abre numa janela
   await tesouro.getByLabel('Resultado total do teste').fill('17');
   await tesouro.getByRole('button', { name: 'Registrar resultado', exact: true }).click();
   await expect(tesouro.getByText('Sobrevivência: 17', { exact: true })).toBeVisible();
-  await expect(tesouro.getByText(/CD 18 · Não obtido/)).toBeVisible();
-  await expect(tesouro.getByText(/CD 20 · Não obtido/)).toBeVisible();
+  // 17 não alcança as CD 18 (seda) e 20 (glândula); as de CD 15 (presa e quitina) ficam disponíveis
+  await expect(tesouro.getByText('Não obtido', { exact: true })).toHaveCount(2);
+  await expect(tesouro.getByText('Disponível', { exact: true })).toHaveCount(2);
   await expect(tesouro.getByRole('button', { name: 'Corrigir último resultado' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('obtenção-de-tesouro.png') });
-  await fecharConsulta(page);
+  await tesouro.getByRole('button', { name: 'Fechar', exact: true }).click();
   await page.reload();
   await navigate(page, 'Encontros');
   await page.getByRole('button', { name: 'Abrir encontro Ninho das Aranhas' }).click();

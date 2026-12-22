@@ -69,10 +69,10 @@ describe("menu lateral: gestos (desktop)", () => {
     expect(prevented).toBe(true);
     expect(window.location.pathname).toBe("/");
   });
-  it("botão direito: duas opções; cada uma faz o que diz", async () => {
+  it("botão direito: três opções; cada uma faz o que diz", async () => {
     await renderApp();
     fireEvent.contextMenu(nav("Iniciativa"));
-    expect(menuItems()).toEqual(["Abrir", "Abrir no painel lateral"]);
+    expect(menuItems()).toEqual(["Abrir", "Abrir no painel lateral", "Abrir em nova guia"]);
     pick("Abrir"); expect(tabs()).toEqual(["Iniciativa"]);
     fireEvent.contextMenu(nav("Diário")); pick("Abrir no painel lateral");
     expect(tabs()).toEqual(["Iniciativa"]);   // o painel de consulta não cria aba nem grupo

@@ -8,9 +8,7 @@ test('Compêndio: link da conjuração do monstro abre a magia, a ficha continua
   const busca = page.getByRole('searchbox', { name: 'Pesquisar no Compêndio', exact: true });
   await busca.fill('arquimago');
   await page.getByRole('list', { name: 'Resultados do Compêndio' }).getByRole('button', { name: /^Arquimago(?!\S)/ }).first().click();
-  // no computador a ficha abre no pop-up; maximizar leva à página, que mantém a aba interna
-  const maximizar = page.getByRole('button', { name: 'Maximizar', exact: true });
-  if ((page.viewportSize()?.width ?? 1440) > 700) await maximizar.click();
+  // a ficha do monstro abre direto como página (aba no computador, tela inteira no celular), com a aba interna
   const ficha = page.getByRole('region', { name: 'Detalhes de Arquimago' });
   await expect(ficha).toBeVisible(); await expectNoHorizontalOverflow(page);
   // tudo em português e com o aviso de tradução por IA
@@ -27,10 +25,10 @@ test('Compêndio: link da conjuração do monstro abre a magia, a ficha continua
   await info.attach('magia-aberta-pelo-monstro', { body: await page.screenshot(), contentType: 'image/png' });
   const celular = (page.viewportSize()?.width ?? 1440) <= 700;
   if (celular) await page.getByRole('button', { name: 'Voltar', exact: true }).click();
-  else await page.keyboard.press('Escape');   // a magia abre em consulta sobre a ficha
+  else await page.getByRole('button', { name: 'Voltar na aba', exact: true }).dispatchEvent('click');   // a magia abre na mesma aba; o botão é visualmente oculto no computador
   await expect(ficha).toBeVisible();
   if (celular) await page.getByRole('button', { name: 'Voltar', exact: true }).click();
-  else await page.getByRole('button', {name:'Voltar na aba',exact:true}).click();
+  else await page.getByRole('button', { name: 'Voltar na aba', exact: true }).dispatchEvent('click');
   await expect(busca).toHaveValue('arquimago');
   await expectNoHorizontalOverflow(page);
 });

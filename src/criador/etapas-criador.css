@@ -46,7 +46,7 @@
 .etapa-pendencias li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
 .etapa-pendencias li > span { flex: 1; min-width: 0; }
 .etapa-pendencias li > button { flex: none; }
-.etapa-pendencias.compacta button { text-align: left; font-size: 12px; }
+.etapa-pendencias.compacta button { text-align: left; font-size: 12px; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .resumo-personagem { border: 1px solid var(--dnd-moldura, var(--line)); background: var(--panel); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 .resumo-topo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .resumo-topo div { display: flex; flex-direction: column; min-width: 0; }

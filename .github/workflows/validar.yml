@@ -2,6 +2,7 @@ name: Validar projeto
 # Verificação única do projeto: TypeScript + build + testes (PGlite inclusive).
 on:
   workflow_dispatch:
+  pull_request:
 permissions:
   contents: read
 concurrency:

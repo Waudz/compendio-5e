@@ -24,7 +24,7 @@ export function CriaturaIdentidade({ consultaRapida, semLink = false, aoConsulta
   // nome e imagem abrem exatamente a mesma consulta
   const consultaNpc = mestre && referencia?.tipo === "npc" && !!criaturaDoNpc && !!consultaRapida;
   const abrirConsulta = (e: MouseEvent<HTMLElement>) => { if(aoConsultar) { aoConsultar(); return; }
-    if(consultaNpc && (ehCelular() || !nav.disponivel) && !e.ctrlKey && !e.metaKey && !e.shiftKey) { const alvo = e.currentTarget; setAncora(a => (a ? null : alvo)); return; } if(fichaDaInstancia && consultaRapida && spec && nav.disponivel && !ehCelular() && !e.ctrlKey && !e.metaKey && !e.shiftKey) { nav.aoLado(spec); return; }   // com o painel lateral, a ficha completa abre ao lado (o pop-up fica para o celular)
+    if(consultaNpc && (ehCelular() || !nav.disponivel) && !e.ctrlKey && !e.metaKey && !e.shiftKey) { const alvo = e.currentTarget; setAncora(a => (a ? null : alvo)); return; } if(fichaDaInstancia && consultaRapida && spec && nav.disponivel && !ehCelular() && !e.ctrlKey && !e.metaKey && !e.shiftKey) { nav.aoLado(aba ?? spec); return; }   // com o painel lateral, a ficha completa abre ao lado (o pop-up fica para o celular)
     if(fichaDaInstancia && consultaRapida && !e.ctrlKey && !e.metaKey && !e.shiftKey) { const alvo = e.currentTarget; setAncora(a => (a ? null : alvo)); return; } if(fichaDaInstancia) { setAberta(true); return; } if(spec && !nav.aoClicar(e,spec)) { if (carta && ehConsulta(spec)) carta(spec); else (preservarAba ? (spec.kind === "monstro" ? nav.aoLado : nav.abrir) : nav.navegar)(spec); } };
   const imagemRetrato = tipo === "monstro"
     ? <RetratoDeCriatura id={referencia?.id} src={retrato}/>

@@ -199,7 +199,7 @@ function Cartao({ enc, p: pBruto, marcada, selecionando, onMarcar, salvar, abrir
   const [tesouro, abrirTesouro] = useState<string>(), [consulta, setConsulta] = useState<false | "ficha" | "tesouro">(false);
   const papel = useCampaigns().active?.role, consultavel = p.ref?.tipo === "monstro" && papel !== "jogador";
   // com o painel lateral (computador), a ficha completa abre só nele; a janela da criatura fica para o celular e para o tesouro
-  const abrirFicha = () => { if (nav.disponivel && !ehCelular() && p.ref) nav.aoLado({ kind: "monstro", ref: p.ref.id, title: p.nome }); else setConsulta("ficha"); };
+  const abrirFicha = () => { if (nav.disponivel && !ehCelular() && p.ref) nav.aoLado(abaDaCriatura ?? { kind: "monstro", ref: p.ref.id, title: p.nome }); else setConsulta("ficha"); };
   const linhas = (enc.atual?.loot ?? []).filter(l => l.origem.tipo === "criatura" && instancias.some(c => l.origem.tipo === "criatura" && c.id === l.origem.criaturaId));
   const alvoTesouro = instancias.find(c => c.id === tesouro);
   // uma criatura só: a vida fica na própria linha do nome

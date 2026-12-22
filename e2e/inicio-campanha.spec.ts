@@ -85,7 +85,7 @@ test('edição única: nome longo, zoom e enquadramento persistem ao recarregar 
   await dialogo.getByRole('button', { name: 'Salvar informações' }).click();
   await expect(page.getByRole('button', { name: 'Salvar informações' })).toBeDisabled();
   await page.reload();
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Início', exact: true }).click();   // o layout restaurado guarda só a página atual (Configurações)
+  await navigate(page, 'Início');   // o layout restaurado guarda só a página atual (Configurações)
   const capa = page.getByRole('img', { name: 'Capa da campanha' });
   await expect(capa).toHaveCSS('object-position', '78% 22%');
   expect(await capa.evaluate(e => (e as HTMLElement).style.transform)).toBe('scale(1.6)');
@@ -117,7 +117,7 @@ test('larguras de painel, tela dividida e histórico', async ({ page }, info) =>
   for (const largura of ['720px', '480px', '340px', '260px']) { await painel(largura); await medirInicio(page); await foto(page, info, `painel-${largura}`); }
   await painel('');
   // painel lateral aberto: a área principal fica mais estreita
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Diário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Bestiário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
   await expect(page.getByRole('complementary', { name: 'Painel de consulta' })).toBeVisible();
   await medirInicio(page); await foto(page, info, 'tela-dividida');
   await page.getByRole('complementary', { name: 'Painel de consulta' }).getByRole('button', { name: 'Fechar consulta', exact: true }).click();

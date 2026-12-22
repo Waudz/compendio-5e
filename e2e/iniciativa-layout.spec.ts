@@ -75,7 +75,7 @@ test('janela estreita: as categorias que não cabem vão para o menu, sem rolage
 test('com o painel lateral aberto os controles seguem a largura da área principal', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1024, 'Divisão real no desktop.');
   await preparar(page);
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Diário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Bestiário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
   await expect(page.getByRole('complementary', { name: 'Painel de consulta' })).toBeVisible();
   await medirControles(page); await medirNaJanela(page); await expectNoHorizontalOverflow(page);
 });
@@ -134,7 +134,7 @@ test('menu de ações do turno em painéis estreitos e em tela dividida', async 
     await page.keyboard.press('Escape');
   }
   await painel('');
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Diário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Bestiário', exact: true }).click({ modifiers: ['Control'] });   // Ctrl+clique: abre no painel lateral e estreita a área principal
   await expect(page.getByRole('complementary', { name: 'Painel de consulta' })).toBeVisible();
   await medirControles(page); await medirMenuDoTurno(page);
   await page.screenshot({ path: info.outputPath('menu-turno-dividido.png') });

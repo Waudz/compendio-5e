@@ -1,7 +1,7 @@
 import { test, expect, openDemo, navigate, mobile } from './helpers';
 
 test('barras mobile não interceptam o criador e liberam o espaço ao ocultar', async ({page},info)=>{
- if(mobile(page)) await page.setViewportSize({width:page.viewportSize()!.width,height:640});   // altura baixa garante conteúdo maior que a tela
+ if(mobile(page)) await page.setViewportSize({width:page.viewportSize()!.width,height:420});   // altura baixa garante conteúdo maior que a tela
  await openDemo(page,'jogador'); await navigate(page,'Ficha');
  await page.getByRole('button',{name:'Gerenciar personagens',exact:true}).click();
  await page.getByRole('button',{name:'Criar',exact:true}).click(); await page.getByRole('menuitem',{name:'Criar aventureiro',exact:true}).click();
@@ -22,10 +22,13 @@ test('barras mobile não interceptam o criador e liberam o espaço ao ocultar', 
  if(await etapas.getByRole('combobox').isVisible()) await etapas.getByRole('combobox').selectOption('raca');
  else await etapas.getByRole('button',{name:/^Raça/}).click();
  await expect(page.getByRole('radiogroup',{name:'Raça'})).toBeVisible();
- await screen.evaluate(el=>{el.scrollTop=0;});
- await page.getByRole('heading',{name:'Novo personagem',exact:true}).click();
- await screen.hover(); await page.mouse.wheel(0,200);
- await expect.poll(()=>screen.evaluate(el=>el.scrollTop)).toBeGreaterThan(48);
+ // a rolagem do criador agora é da própria área de etapas (.etapas-conteudo), não da tela inteira
+ const rolagem=page.locator('.etapas-conteudo');
+ await rolagem.evaluate(el=>{el.scrollTop=0;});
+ await page.getByRole('heading',{level:2,name:'Raça',exact:true}).click();   // o h1 virou texto só para leitor de tela (1px)
+ await rolagem.hover(); await page.mouse.wheel(0,30);   // primeiro passo curto: a referência da rolagem começa perto do topo
+ await page.mouse.wheel(0,200);
+ await expect.poll(()=>rolagem.evaluate(el=>el.scrollTop)).toBeGreaterThan(48);
  await page.mouse.wheel(0,200);
  await expect(page.locator('.app')).toHaveClass(/chrome-hidden/);
  await expect.poll(async()=>{const b=await bounds();return Math.abs(b.root.height-b.screen.height)+Math.abs(b.root.y-b.screen.y);}).toBeLessThanOrEqual(2);

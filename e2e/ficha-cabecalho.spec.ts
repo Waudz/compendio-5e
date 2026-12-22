@@ -33,7 +33,8 @@ test('trocar de aba na ficha não mexe no cabeçalho: à vista, recolhido em par
   const cdp = await page.context().newCDPSession(page);
   const toque = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 500 }] });
   const antesDoGesto = await topo();
-  await toque('touchStart', 80); for (const x of [120, 180, 250]) await toque('touchMove', x);
+  // arrasta para a esquerda (próxima aba): arrastar para a direita, no navegador emulado, dispara o "voltar" do histórico e sai da ficha
+  await toque('touchStart', 250); for (const x of [180, 120, 80]) await toque('touchMove', x);
   await expect(page.locator('.gesto-previa')).toHaveCount(1);
   await page.evaluate(() => { const w = window as unknown as { tops: number[] }; w.tops = []; const ler = () => { w.tops.push(Math.round(document.querySelector('.ficha-subnav')!.getBoundingClientRect().top)); if (w.tops.length < 90) requestAnimationFrame(ler); }; requestAnimationFrame(ler); });
   await toque('touchEnd');
