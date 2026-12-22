@@ -26,6 +26,7 @@ import { AbrirEmAbaContext, OrigemAbaContext, useAbrirEmAba } from "./abrirEmAba
 import { abrirEmNovaAbaDoNavegador } from "./enderecoDaPagina";
 import { useAutossalvar } from "./useAutossalvar";
 import { EstadoDeSalvamento } from "./ui/EstadoDeSalvamento";
+import { BarraDeSelecao, MarcaDeSelecao, useSelecao } from "./ui/SelecaoMultipla";
 import { useUnsavedGuard } from "./unsaved";
 import type { TabSpec } from "./workspace";
 import "./anotacoes.css";
@@ -44,7 +45,8 @@ export function AnotacoesPanel(_: { onOpenContent?: (s: TabSpec) => void }) {
   const chave = `${user?.id}:${cid}`, antes = lembradas.get(chave);
   const [lista, setLista] = useState<{ cid: string; notas: Registro[] } | undefined>(antes && cid ? { cid, notas: antes.notas } : undefined), [erro, setErro] = useState(""), [tentativa, setTentativa] = useState(0);
   const [aberta, setAbertaSimples] = useState<{ cid: string; id: string } | undefined>(abertasLembradas.get(chave)), [busca, setBusca] = useState(antes?.busca ?? ""), [criando, setCriando] = useState(false);
-  const [excluindo, setExcluindo] = useState<Registro>();
+  const [excluindo, setExcluindo] = useState<Registro>(), [excluindoVarias, setExcluindoVarias] = useState<string[]>();
+  const selecaoDe = useSelecao(chave);
   const abas = useAbrirEmAba(), contextoAbas = useContext(AbrirEmAbaContext), origemAbas = useContext(OrigemAbaContext);
   const setAberta = (a: { cid: string; id: string } | undefined) => { if (a) abertasLembradas.set(chave, a); else abertasLembradas.delete(chave); setAbertaSimples(a); };
   useEffect(() => {
@@ -58,6 +60,13 @@ export function AnotacoesPanel(_: { onOpenContent?: (s: TabSpec) => void }) {
   const notas = lista?.cid === cid ? lista!.notas.filter(r => r.ownerId === user?.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) : null;
   const alvo = normalizar(busca.trim());
   const vistas = notas?.filter(r => !alvo || normalizar(`${r.title} ${textoDaNota(r)}`).includes(alvo));
+  const sel = selecaoDe((vistas ?? []).map(r => r.id));
+  const excluirVarias = async (ids: string[]) => {
+    let falhas = 0;
+    for (const id of ids) { const x = await api.remove(id); if (x.ok) { publicarExclusao(id, ""); if (aberta?.id === id) setAberta(undefined); } else falhas++; }
+    sel.limpar(); setTentativa(n => n + 1);
+    if (falhas) setErro(falhas === 1 ? "Uma anotação não pôde ser excluída." : `${falhas} anotações não puderam ser excluídas.`);
+  };
   const nova = async () => {
     if (criando) return; setCriando(true);
     const r = await api.create({ kind: "scene", campaignId: active.campaign.id, title: SEM_TITULO, visibility: "private" });
@@ -82,23 +91,26 @@ export function AnotacoesPanel(_: { onOpenContent?: (s: TabSpec) => void }) {
   const listaJsx = <>
     {erro && <Aviso erro t={erro} onRetry={() => setTentativa(n => n + 1)}/>}
     {!notas && !erro && <Esqueleto forma="linhas" n={5} texto="Carregando anotações…"/>}
+    <BarraDeSelecao selecao={sel} entrada="Selecionar anotações" rotulo="Seleção de anotações" acoes={<button type="button" className="perigo" onClick={() => setExcluindoVarias([...sel.marcados])}>Excluir</button>}/>
     {vistas && !vistas.length && <p className="muted">{alvo ? "Nenhum resultado para esta busca." : "Nenhuma anotação ainda."}</p>}
     <ul className="registro-lista">{vistas?.map(r => { const t = textoDaNota(r); return <li key={r.id} className={`registro-linha${abertaAqui?.id === r.id ? " selecionada" : ""}`} onContextMenu={e => menuDireito(e, r)}>
-      <button type="button" className="registro-item" aria-current={abertaAqui?.id === r.id ? "true" : undefined} onClick={() => setAberta({ cid: cid ?? "", id: r.id })}>
+      {sel.ativa && <MarcaDeSelecao marcado={sel.marcado(r.id)} onAlternar={() => sel.alternar(r.id)} rotulo={`Selecionar ${r.title}`}/>}
+      <button type="button" className="registro-item" aria-current={abertaAqui?.id === r.id ? "true" : undefined} onClick={() => sel.ativa ? sel.alternar(r.id) : setAberta({ cid: cid ?? "", id: r.id })}>
         <strong>{r.title}</strong><span className="muted">{quando(r.updatedAt)}</span>{t && <span className="registro-previa">{resumirTexto(t, 80)}</span>}</button>
       <MenuDeAcoes rotulo={`Ações de ${r.title}`} acoes={acoesDe(r, true)}/>
     </li>; })}</ul>
   </>;
+  const confirmarVarias = excluindoVarias && <Confirmar titulo="Excluir anotações" texto={`Excluir ${excluindoVarias.length === 1 ? "1 anotação" : `${excluindoVarias.length} anotações`}? Isso não pode ser desfeito.`} acao="Excluir" perigo fazer={() => excluirVarias(excluindoVarias)} onFechar={() => setExcluindoVarias(undefined)}/>;
   const confirmar = excluindo && <Confirmar titulo="Excluir anotação" texto={`Excluir "${excluindo.title}"?`} acao="Excluir" perigo fazer={() => excluir(excluindo)} onFechar={() => setExcluindo(undefined)}/>;
   return <Explorador id="anotacoes" testid="anotacoes" titulo="Anotações" busca={busca} onBusca={setBusca} rotuloBusca="Buscar nas anotações"
     aberto={!!abertaAqui} onFechar={() => setAberta(undefined)} lateral={listaJsx}
-    criar={<button type="button" className="icon" aria-label="Nova anotação" title="Nova anotação" disabled={criando} onClick={() => void nova()}><Plus size={16} aria-hidden="true"/></button>}>
+    criar={<button type="button" className="icon" aria-label="Nova anotação" title="Nova anotação" disabled={criando} onClick={() => void nova()}><Plus size={16} aria-hidden="true"/><span className="explorador-criar-texto">Nova anotação</span></button>}>
     <div className="content anotacoes-editor">
       {abertaAqui ? <Nota key={abertaAqui.id} id={abertaAqui.id} menu={<MenuDeAcoes rotulo="Ações da anotação" acoes={(() => { const r = notas?.find(x => x.id === abertaAqui.id); return r ? acoesDe(r, false) : []; })()}/>}/>
       : <div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione uma anotação para começar.</p>
         <button type="button" className="btn-primary" disabled={criando} onClick={() => void nova()}>Criar anotação</button></div>}
     </div>
-    {confirmar}
+    {confirmar}{confirmarVarias}
   </Explorador>;
 }
 

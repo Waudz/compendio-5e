@@ -121,3 +121,10 @@
 /* Fixados: contador na extremidade direita e atalhos com um pequeno recuo em relação ao cabeçalho */
 .lat-secao .lista-pastas .pasta-linha:not(:has(.menu-acoes)) .pasta-qtd { margin-right: 8px; }
 .locais-fixados .arvore-fixados { padding-inline-start: 12px; }
+
+/* Lista em tela cheia (celular): o botão de criar diz o que cria, como "Criar local" nas outras listas */
+.explorador-criar-texto { display: none; }
+@container explorador (max-width: 620px) {
+  .explorador-topo > .icon:has(.explorador-criar-texto) { width: auto; min-height: 34px; padding: 6px 12px; gap: 6px; margin-left: auto; background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 7px; font-weight: 600; }
+  .explorador-criar-texto { display: inline; }
+}

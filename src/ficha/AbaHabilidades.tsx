@@ -16,6 +16,9 @@ import { Favorito } from "./Favorito";
 import { Marcadores } from "./Marcadores";
 import { acoesDeClasse, espacoEmPontos, executarAcao, pontosEmEspaco, recuperacaoArcana, type AcaoDeClasse } from "./acoesDeClasse";
 import { Usos } from "./magiasUI";
+import { Minus, Plus as Mais } from "lucide-react";
+import { municaoNoInventario } from "./municao";
+import { changeInventoryInstanceQuantity } from "../rules/character-domain";
 import { naOrdemDosFavoritos, OrdemDosFavoritos } from "./OrdemDosFavoritos";
 import { caracteristicasDaFicha, dadosDaArma, formulaDano, ROTULO_ACAO, type Caracteristica, type OrigemCaracteristica, type TipoAcao } from "./regrasFicha";
 import { novoId, sinal, type PropsAba } from "./tipos";
@@ -105,7 +108,11 @@ export function AbaHabilidades(p: PropsHabilidades) {
       const dano = `${formula}${tipoDoDano ? ` ${tipoDoDano}` : ""}`;
       const sagrada = sagradaId && a.instanciaId === sagradaId ? Math.max(1, Math.floor((sheet.abilities.cha - 10) / 2)) : 0;
       const acerto = a.bonus + ataqueTemp + sagrada;
-      return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(acerto)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}${sagrada ? " (Arma Sagrada)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)}>
+      const municao = arma?.propriedades.includes("munição") ? municaoNoInventario(draft, a.id) : null;
+      return { chave: `ataque:${a.id}`, nome: a.name, acao: "acao", no: (local = "") => <Linha key={local + a.id + i} rotulo={`Ataque: ${a.name}`} titulo={a.name} resumo={`${sinal(acerto)} para atingir · ${dano}${daFuria ? " (com Fúria)" : ""}${sagrada ? " (Arma Sagrada)" : ""}`} acao="acao" favorito={favorito(`ataque:${a.id}`, a.name)} controles={municao && <span className="marcadores" role="group" aria-label={`Munição de ${a.name}: ${municao.total}`}>
+          <button type="button" className="ficha-remover" disabled={municao.total === 0} aria-label={`Gastar 1 de munição de ${a.name}`} onClick={() => onChange(changeInventoryInstanceQuantity(draft, municao.entradas[municao.entradas.length - 1].id, -1))}><Minus size={14} aria-hidden="true"/></button>
+          <span className="marcadores-texto"><span className="ficha-usos">{municao.total}</span><small className="muted">munição</small></span>
+          <button type="button" className="ficha-remover" disabled={municao.total === 0} aria-label={`Recuperar 1 de munição de ${a.name}`} onClick={() => onChange(changeInventoryInstanceQuantity(draft, municao.entradas[0].id, 1))}><Mais size={14} aria-hidden="true"/></button></span>}>
         <RolagensDeAtaque desvantagem={estado.exaustao >= 3} nome={a.name} ataque={{ bonus: acerto, dano: [...(a.damage !== "—" || desarmadoFixo ? [{ parcelas: [{ formula, tipo: tipoDoDano ?? "" }] }] : []), ...(duasMaos ? [{ parcelas: [{ formula: formulaDano(duasMaos!, bonusDano), tipo: tipoDoDano ?? "" }], condicao: "com duas mãos" }] : [])] }}/>
         <ul className="ficha-valores"><li>Ataque {sinal(acerto)}</li><li>Dano {dano}</li>{duasMaos && <li>{formulaDano(duasMaos, bonusDano)} com duas mãos</li>}{arma?.alcance && <li>Alcance {arma.alcance}</li>}</ul>
         {arma && arma.propriedades.length > 0 && <p className="muted">{arma.propriedades.join(", ")}</p>}

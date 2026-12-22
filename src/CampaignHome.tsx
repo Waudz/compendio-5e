@@ -181,7 +181,7 @@ export function CampaignHome({ id, onOpen, onOpenContent, diario, aventureiros }
   const isMaster = mem.role === "mestre";
   const memoria = (parte: string): Memoria | undefined => (regApi ? { dono: regApi, chave: `${parte}|${user?.id}|${id}|${mem.role}|${previa ? "previa" : "real"}` } : undefined);
   return <div className="home" data-testid="campanha-inicio">
-    <FaixaCapa capa={capa} nome={mem.campaign.name} acao={isMaster && <div className="home-cover-acoes">{!previa && acoes.botoes}<button type="button" className="home-edit" aria-label="Configurações da campanha" title="Configurações da campanha" onClick={() => void abrirConfiguracoes()}><Settings size={14} aria-hidden="true"/><span className="home-edit-texto">Configurações</span></button></div>}/>
+    <FaixaCapa capa={capa} nome={mem.campaign.name} convite={isMaster} acao={isMaster && <div className="home-cover-acoes">{!previa && acoes.botoes}<button type="button" className="home-edit" aria-label="Configurações da campanha" title="Configurações da campanha" onClick={() => void abrirConfiguracoes()}><Settings size={14} aria-hidden="true"/><span className="home-edit-texto">Configurações</span></button></div>}/>
     {isMaster && !previa && acoes.janelas}
     {capa.msg && <div className="notice err" role="alert">{capa.msg}</div>}
     <div className="home-topo">

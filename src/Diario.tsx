@@ -109,7 +109,7 @@ export function DiarioPanel({onOpenContent}: { onOpenContent: (s: TabSpec) => vo
   </>;
   return <Explorador id="diario" testid="diario" titulo="Diário" busca={busca} onBusca={setBusca} rotuloBusca="Buscar no Diário"
     aberto={!!selecionado} onFechar={() => abrirSel(undefined)} lateral={listaJsx}
-    criar={mestre ? <button type="button" className="icon" aria-label="Novo registro" title="Novo registro" onClick={novo} disabled={busy}><Plus size={16} aria-hidden="true"/></button> : undefined}>
+    criar={mestre ? <button type="button" className="icon" aria-label="Novo registro" title="Novo registro" onClick={novo} disabled={busy}><Plus size={16} aria-hidden="true"/><span className="explorador-criar-texto">Novo registro</span></button> : undefined}>
     {selecionado ? <RegistroPagina key={selecionado} id={selecionado} onOpenContent={abrirAqui}/>
       : <div className="content diario"><div className="explorador-vazio"><NotebookPen size={30} aria-hidden="true"/><p>Selecione um registro para começar.</p>
         {mestre && <button type="button" className="btn-primary" onClick={novo} disabled={busy}>Criar registro</button>}</div></div>}
