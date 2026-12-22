@@ -149,4 +149,13 @@ describe("rascunho de combate — RLS real em PostgreSQL isolado", () => {
     const bom = { ...c, condicoes: ["Cego", "Caído"], ref: { tipo: "monstro", id: "goblin" } };
     expect((await como(mestreA, "update public.campaign_combats set state=$2,version=2 where campaign_id=$1 returning version", [a, { ...estado, combatentes: [bom], turno: "x" }])).rows).toEqual([{ version: 2 }]);
   });
+
+  it("aceita efeitos de combate e combate antigo sem eles, e devolve os efeitos ao reler", async () => {
+    const c = { id: "x", nome: "Goblin", lado: "inimigo", iniciativa: 1 };
+    const efeitos = [{ id: "e1", nome: "Bênção", origem: "Clérigo", restantes: 3 }, { id: "e2", nome: "Marca", cd: 14, nota: "Brilha", personalizado: true }];
+    expect((await como(mestreA, "update public.campaign_combats set state=$2,version=2 where campaign_id=$1 returning version", [a, { ...estado, combatentes: [c], turno: "x" }])).rows).toEqual([{ version: 2 }]);
+    expect((await como(mestreA, "update public.campaign_combats set state=$2,version=3 where campaign_id=$1 returning version", [a, { ...estado, combatentes: [{ ...c, efeitos }], turno: "x" }])).rows).toEqual([{ version: 3 }]);
+    const lido = await como(mestreA, "select state->'combatentes'->0->'efeitos' as efeitos from public.campaign_combats where campaign_id=$1", [a]);
+    expect(lido.rows).toEqual([{ efeitos }]);
+  });
 });

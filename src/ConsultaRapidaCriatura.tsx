@@ -4,37 +4,38 @@
 import { ScrollText } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { HabilidadesDaInstancia, Monstro } from "./catalogue/sistemas/dnd5e-2014/esquemas";
-import { formatarDeslocamento, formatarModificador, formatarND, formatarSentidos, modificadorDe } from "./catalogue/sistemas/dnd5e-2014/formatar";
+import { formatarDeslocamento, formatarModificador, formatarND, formatarSentidos } from "./catalogue/sistemas/dnd5e-2014/formatar";
 import { rotuloPericia, siglaAtributo } from "./catalogue/sistemas/dnd5e-2014/rotulos";
 import { carregarDefinicao, useDefinicoes } from "./compendio/definicoes";
 import { HabilidadesDoMonstro, linhaDeTipo } from "./compendio/DetalheMonstro";
+import { AtaquesDaCriatura, AtributosEmFaixa } from "./compendio/TopoDaCriatura";
 import { comHabilidadesDaInstancia } from "./HabilidadesDaCriatura";
 import { Carregando, FalhaDeConsulta } from "./ui/Carregando";
 import { Flutuante, JanelaAncorada } from "./ui/Flutuante";
 import "./ficha/ficha.css";
 import "./consultaRapida.css";
 
-const ORDEM = ["str", "dex", "con", "int", "wis", "cha"] as const;
 /** O que a criatura em jogo tem de diferente da criatura-base (PV atuais, CA ajustada, ações próprias do encontro). */
 export type DadosEmJogo = { pv?: number; pvMax?: number; ca?: number; habilidades?: HabilidadesDaInstancia };
 
 /** Lê a criatura-base do catálogo (ou a personalizada da campanha) e aplica as ações próprias da instância. */
-function useCriaturaBase(monstroId: string) {
+function useCriaturaBase(monstroId: string, dado?: Monstro) {
   const definicoes = useDefinicoes();
   const [estado, setEstado] = useState<{ monstro?: Monstro; erro?: string }>(), [tentativa, setTentativa] = useState(0);
   useEffect(() => {
-    if (definicoes.carregando) return;
+    if (dado || definicoes.carregando) return;
     let vivo = true;
     void carregarDefinicao("monster", monstroId, definicoes.lista).then(
       d => { if (vivo) setEstado(d?.kind === "monster" ? { monstro: d.monstro } : { erro: "Criatura-base não encontrada." }); },
       () => { if (vivo) setEstado({ erro: "Não foi possível carregar a criatura." }); });
     return () => { vivo = false; };
-  }, [monstroId, definicoes.carregando, definicoes.lista, tentativa]);
+  }, [monstroId, dado, definicoes.carregando, definicoes.lista, tentativa]);
+  if (dado) return { monstro: dado, erro: undefined, carregando: false, tentar: () => {} };
   return { ...estado, carregando: !estado, tentar: () => { setEstado(undefined); setTentativa(n => n + 1); } };
 }
 
-export function ConsultaRapidaCriatura({ monstroId, nome, emJogo, onFichaCompleta }: { monstroId: string; nome: string; emJogo?: DadosEmJogo; /** Abre a ficha completa (botão no rodapé). */ onFichaCompleta?: () => void }) {
-  const base = useCriaturaBase(monstroId);
+export function ConsultaRapidaCriatura({ monstroId, monstro, nome, emJogo, onFichaCompleta }: { monstroId: string; /** Criatura já carregada (NPC com ficha de criatura): dispensa a leitura do catálogo. */ monstro?: Monstro; nome: string; emJogo?: DadosEmJogo; /** Abre a ficha completa (botão no rodapé). */ onFichaCompleta?: () => void }) {
+  const base = useCriaturaBase(monstroId, monstro);
   if (base.carregando) return <Carregando texto="Carregando criatura…"/>;
   if (!base.monstro) return <FalhaDeConsulta texto={base.erro ?? "Criatura-base não encontrada."} onTentar={base.tentar}/>;
   const m = comHabilidadesDaInstancia(base.monstro, emJogo?.habilidades);
@@ -59,7 +60,8 @@ export function ConsultaRapidaCriatura({ monstroId, nome, emJogo, onFichaComplet
       <div><dt>Desloc.</dt><dd>{formatarDeslocamento(m.deslocamento, m.planar)}</dd></div>
       <div><dt>ND</dt><dd>{formatarND(m.nd)}</dd></div>
     </dl>
-    <ul className="cr-atributos" aria-label="Atributos">{ORDEM.map(a => <li key={a}><abbr>{siglaAtributo(a)}</abbr><strong>{formatarModificador(modificadorDe(m.atributos[a]))}</strong><small>{m.atributos[a]}</small></li>)}</ul>
+    <AtributosEmFaixa monstro={m}/>
+    <AtaquesDaCriatura monstro={m}/>
     <dl className="cr-linhas">{linhas.map(([r, v]) => <div key={r}><dt>{r}</dt><dd>{v}</dd></div>)}</dl>
     <div className="cr-habilidades"><HabilidadesDoMonstro monstro={m}/></div>
     {onFichaCompleta && <button type="button" className="btn-link cr-ficha" onClick={onFichaCompleta}>Abrir ficha completa</button>}
@@ -75,7 +77,7 @@ export function BotaoConsultaRapida({ monstroId, nome, emJogo, onFichaCompleta }
 }
 
 /** A mesma consulta, aberta por um clique em outro elemento (nome ou retrato da criatura), que serve de âncora. */
-export function JanelaConsultaRapida({ ancora, onFechar, ...props }: { ancora: HTMLElement; onFechar: () => void; monstroId: string; nome: string; emJogo?: DadosEmJogo; onFichaCompleta?: () => void }) {
+export function JanelaConsultaRapida({ ancora, onFechar, ...props }: { ancora: HTMLElement; onFechar: () => void; monstroId: string; monstro?: Monstro; nome: string; emJogo?: DadosEmJogo; onFichaCompleta?: () => void }) {
   return <JanelaAncorada ancora={ancora} rotulo={`Consulta rápida de ${props.nome}`} onFechar={onFechar}>
     <ConsultaRapidaCriatura {...props} onFichaCompleta={props.onFichaCompleta && (() => { onFechar(); props.onFichaCompleta!(); })}/>
   </JanelaAncorada>;
